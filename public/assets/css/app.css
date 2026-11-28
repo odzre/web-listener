@@ -1095,6 +1095,11 @@ pre,
   background: linear-gradient(135deg, #1d4ed8, #b91c1c);
 }
 
+.flag-in {
+  color: #ffedd5;
+  background: linear-gradient(135deg, #f97316, #166534);
+}
+
 .region-example {
   display: grid;
   grid-template-columns: 1fr auto;

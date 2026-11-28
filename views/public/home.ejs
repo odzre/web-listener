@@ -19,7 +19,7 @@
           <p class="hero-lead">
             <%= site.siteName %> membaca notifikasi pembayaran dari aplikasi Android pilihan Anda,
             mengirim callback secara real-time, lalu mengubah order menjadi sukses. Dibuat untuk
-            merchant Malaysia, Indonesia, dan Filipina.
+            merchant Malaysia, Indonesia, Filipina, dan India.
           </p>
           <div class="hero-actions">
             <a href="<%= site.registrationOpen ? '/register' : '/login' %>" class="btn btn-primary btn-lg">Mulai sekarang <i class="ti ti-arrow-right"></i></a>
@@ -29,7 +29,7 @@
           </div>
           <div class="hero-points">
             <span><i class="ti ti-circle-check"></i> Berjalan di background</span>
-            <span><i class="ti ti-circle-check"></i> Multi-region MY / ID</span>
+            <span><i class="ti ti-circle-check"></i> Multi-region MY / ID / PH / IN</span>
             <span><i class="ti ti-circle-check"></i> API key per merchant</span>
           </div>
         </div>
@@ -78,7 +78,7 @@
 
     <section class="trust-strip">
       <div class="container trust-grid">
-        <div><strong>3</strong><span>Region aktif</span><small>MY &middot; ID &middot; PH</small></div>
+        <div><strong>4</strong><span>Region aktif</span><small>MY &middot; ID &middot; PH &middot; IN</small></div>
         <div><strong>24/7</strong><span>Listener berjalan</span><small>Foreground service</small></div>
         <div><strong>&lt; 5s</strong><span>Callback</span><small>Notification ke API</small></div>
         <div><strong>100%</strong><span>Otomatis</span><small>Tanpa cek manual</small></div>
@@ -101,6 +101,7 @@
               <span><i class="ti ti-check"></i> DANA</span>
               <span><i class="ti ti-check"></i> Touch 'n Go</span>
               <span><i class="ti ti-check"></i> ShopeePay</span>
+              <span><i class="ti ti-check"></i> Paytm</span>
               <span class="off"><i class="ti ti-x"></i> WhatsApp</span>
             </div>
           </article>
@@ -111,8 +112,8 @@
           </article>
           <article class="feature-card">
             <span class="feature-icon icon-green"><i class="ti ti-currency-dollar"></i></span>
-            <h3>Format MY &amp; ID</h3>
-            <p>RM116.00 dan Rp116.000 diparse otomatis ke nominal yang tepat, lalu dicocokkan dengan order pending.</p>
+            <h3>Format lintas negara</h3>
+            <p>RM116.00, Rp116.000, ₱4,250.00, dan ₹5.00 diparse otomatis ke nominal yang tepat, lalu dicocokkan dengan order pending.</p>
           </article>
           <article class="feature-card">
             <span class="feature-icon icon-orange"><i class="ti ti-api"></i></span>
@@ -168,7 +169,7 @@
     <section class="section" id="harga">
       <div class="container">
         <div class="section-head">
-          <span class="section-kicker">Tiga region</span>
+          <span class="section-kicker">Empat region</span>
           <h2>Nominal fleksibel, format mengikuti negara.</h2>
           <p>Kirim amount dalam unit mata uang. Sistem menyimpan nilai presisi dan menampilkan format lokal.</p>
         </div>
@@ -199,6 +200,15 @@
               <span>Ditampilkan</span><strong class="money">₱4,250.00</strong>
             </div>
             <p class="region-note">Parsing mendukung format <code>₱4,250.00</code>, <code>PHP 1,000.50</code>, dan <code>You received ₱250.00</code>.</p>
+          </article>
+          <article class="region-card">
+            <div class="region-head"><span class="flag flag-in">IN</span><div><h3>India</h3><p>Indian Rupee</p></div><code>region: "in"</code></div>
+            <div class="region-example">
+              <span>Request amount</span><strong>5</strong>
+              <span>Disimpan</span><strong>500 paise</strong>
+              <span>Ditampilkan</span><strong class="money">₹5.00</strong>
+            </div>
+            <p class="region-note">Parsing mendukung format <code>₹5.00</code>, <code>INR 1,000.50</code>, dan notifikasi Paytm <code>₹5.00 Received from</code>.</p>
           </article>
         </div>
       </div>

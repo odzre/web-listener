@@ -26,9 +26,18 @@ const REGIONS = {
     locale: 'en-PH',
     label: 'Philippines',
   },
+  IN: {
+    code: 'IN',
+    currency: 'INR',
+    symbol: '₹',
+    decimals: 2,
+    offsetHours: 5.5,
+    locale: 'en-IN',
+    label: 'India',
+  },
 };
 
-const REGION_ORDER = ['MY', 'ID', 'PH'];
+const REGION_ORDER = ['MY', 'ID', 'PH', 'IN'];
 
 function normalizeRegion(value) {
   const region = String(value || '').trim().toUpperCase();
@@ -39,7 +48,7 @@ function parseLocaleNumber(raw, region) {
   let text = String(raw).trim().replace(/\s+/g, '');
   if (!text) return NaN;
 
-  if (region === 'MY' || region === 'PH') {
+  if (region === 'MY' || region === 'PH' || region === 'IN') {
     text = text.replace(/,/g, '');
     return Number(text);
   }
@@ -55,7 +64,7 @@ function parseLocaleNumber(raw, region) {
 function amountToUnits(region, value) {
   const number = Number(value);
   if (!Number.isFinite(number)) return null;
-  if (region === 'MY' || region === 'PH') return Math.round(number * 100);
+  if (region === 'MY' || region === 'PH' || region === 'IN') return Math.round(number * 100);
   return Math.round(number);
 }
 
@@ -85,12 +94,18 @@ function formatUnits(region, units) {
       maximumFractionDigits: 2,
     })}`;
   }
+  if (region === 'IN') {
+    return `₹${(amount / 100).toLocaleString('en-IN', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })}`;
+  }
   return `Rp${amount.toLocaleString('id-ID')}`;
 }
 
 function formatNumber(region, units) {
   const amount = Number(units) || 0;
-  if (region === 'MY' || region === 'PH') return (amount / 100).toFixed(2);
+  if (region === 'MY' || region === 'PH' || region === 'IN') return (amount / 100).toFixed(2);
   return String(Math.round(amount));
 }
 
@@ -125,11 +140,22 @@ function parseNotificationAmounts(text) {
     if (Number.isFinite(value)) push('ID', amountToUnits('ID', value), idMatch[0]);
   }
 
+  const inMatch = source.match(/(?:₹|\bINR\b|\bRs\.?)\s*([0-9][0-9.,]*)/i);
+  if (inMatch) {
+    const value = parseLocaleNumber(inMatch[1], 'IN');
+    if (Number.isFinite(value)) push('IN', amountToUnits('IN', value), inMatch[0]);
+  }
+
+  // Jika simbol mata uang sudah terdeteksi, pakai itu saja agar tidak
+  // salah mencocokkan nominal lintas negara.
+  if (candidates.length > 0) return candidates;
+
   // Fallback untuk notifikasi tanpa simbol mata uang, misalnya:
   // "You received 1,000.00 in your wallet via InstaPay"
-  const phContext = /(instapay|peso|maya|gcash|philippines)/i.test(source) || source.includes('₱');
-  const incomingContext = isIncomingNotification(source) || candidates.length > 0;
-  if (!incomingContext && !phContext) return candidates;
+  const phContext = /(instapay|peso|maya|gcash|philippines)/i.test(source);
+  const inContext = /(paytm|inr|rupee|india)/i.test(source);
+  const incomingContext = isIncomingNotification(source);
+  if (!incomingContext && !phContext && !inContext) return candidates;
 
   const barePattern = /(?:^|[^0-9.,])([0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]{1,2})?|[0-9]+\.[0-9]{1,2}|[0-9]{1,7})(?![0-9.,])/g;
   for (const match of source.matchAll(barePattern)) {
@@ -139,7 +165,9 @@ function parseNotificationAmounts(text) {
     if (!Number.isFinite(value) || value <= 0) continue;
     if (!hasSeparator && token.length > 7) continue;
 
-    if (phContext) {
+    if (inContext) {
+      push('IN', amountToUnits('IN', value), token);
+    } else if (phContext) {
       push('PH', amountToUnits('PH', value), token);
     } else {
       push('PH', amountToUnits('PH', value), token);

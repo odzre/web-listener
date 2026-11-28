@@ -1,9 +1,10 @@
-<%- include('../layouts/user-start', { pageHeading: 'Dashboard', pageSubtitle: 'Overview merchant', pageLead: 'Statistik transaksi Malaysia, Indonesia, dan Filipina.' }) %>
+<%- include('../layouts/user-start', { pageHeading: 'Dashboard', pageSubtitle: 'Overview merchant', pageLead: 'Statistik transaksi Malaysia, Indonesia, Filipina, dan India.' }) %>
 
 <% const meta = {
   MY: { label: 'Malaysia', currency: 'MYR', flag: 'MY' },
   ID: { label: 'Indonesia', currency: 'IDR', flag: 'ID' },
-  PH: { label: 'Philippines', currency: 'PHP', flag: 'PH' }
+  PH: { label: 'Philippines', currency: 'PHP', flag: 'PH' },
+  IN: { label: 'India', currency: 'INR', flag: 'IN' }
 }; %>
 
 <div class="merchant-hero">
@@ -18,7 +19,7 @@
   </div>
 </div>
 
-<% for (const region of ['MY', 'ID', 'PH']) {
+<% for (const region of ['MY', 'ID', 'PH', 'IN']) {
   const info = meta[region];
   const regionStats = stats[region]; %>
   <section class="region-stats">

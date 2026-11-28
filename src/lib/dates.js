@@ -1,3 +1,5 @@
+const { REGIONS } = require('./money');
+
 const HOUR = 60 * 60 * 1000;
 
 function formatDateTime(value, options = {}) {
@@ -28,7 +30,7 @@ function formatDate(value) {
 }
 
 function startOfPeriod(region, period, now = Date.now()) {
-  const offset = (region === 'ID' ? 7 : 8) * HOUR;
+  const offset = (REGIONS[region]?.offsetHours ?? 7) * HOUR;
   const local = new Date(now + offset);
   const year = local.getUTCFullYear();
   const month = local.getUTCMonth();

@@ -59,13 +59,16 @@ function buildAdminStats(orders, now = Date.now()) {
       MY: formatUnits('MY', revenue.MY),
       ID: formatUnits('ID', revenue.ID),
       PH: formatUnits('PH', revenue.PH),
+      IN: formatUnits('IN', revenue.IN),
     },
     revenueMy: revenue.MY,
     revenueId: revenue.ID,
     revenuePh: revenue.PH,
+    revenueIn: revenue.IN,
     revenueMyFormatted: formatUnits('MY', revenue.MY),
     revenueIdFormatted: formatUnits('ID', revenue.ID),
     revenuePhFormatted: formatUnits('PH', revenue.PH),
+    revenueInFormatted: formatUnits('IN', revenue.IN),
     successRate: orders.length ? Math.round((success.length / orders.length) * 100) : 0,
   };
 }

@@ -7,7 +7,7 @@ Website NotiPay adalah payment gateway berbasis notifikasi yang dibangun dengan 
 - **Database**: Upstash Redis (REST)
 - **File storage**: Vercel Blob (opsional, disarankan)
 - **Aplikasi Android**: tersedia di repository terpisah [odzre/apk-listener](https://github.com/odzre/apk-listener)
-- **Region**: Malaysia (`MY` / MYR), Indonesia (`ID` / IDR), Philippines (`PH` / PHP)
+- **Region**: Malaysia (`MY` / MYR), Indonesia (`ID` / IDR), Philippines (`PH` / PHP), India (`IN` / INR)
 
 > Proyek ini adalah alat konfirmasi pembayaran berbasis notifikasi, bukan penyedia payment gateway berlisensi. Pastikan penggunaan sesuai hukum, kebijakan aplikasi pembayaran, dan kebutuhan bisnis Anda. Selalu verifikasi transaksi bernilai besar.
 
@@ -23,20 +23,20 @@ Website NotiPay adalah payment gateway berbasis notifikasi yang dibangun dengan 
 - Tetap berjalan saat aplikasi ditutup melalui foreground service.
 - Auto-start setelah reboot bila listener diaktifkan.
 - Console log notifikasi lokal dari aplikasi yang dicentang, lengkap dengan status callback, salin, dan hapus log.
-- Dukungan Philippines (PHP) termasuk aplikasi Maya, dengan filter uang masuk otomatis.
+- Dukungan Philippines (PHP/Maya) dan India (INR/Paytm for Business), dengan filter uang masuk otomatis.
 - Halaman tes koneksi, status callback terakhir, dan permintaan pengecualian optimasi baterai.
 - APK siap pasang tersedia di `public/assets/app/notipay-listener.apk` dan dapat diganti dari admin.
 
 ### Website pengguna
 - Landing page dark, responsif, navbar interaktif, dan footer lengkap.
 - Login, registrasi, dashboard merchant.
-- Statistik harian & bulanan per region (MY, ID, PH): pending, success, expired, total success, revenue.
+- Statistik harian & bulanan per region (MY, ID, PH, IN): pending, success, expired, total success, revenue.
 - Riwayat transaksi dan halaman pembayaran publik.
 - Pengaturan profil, password, API key, dan URL callback.
 - Dokumentasi API.
 
 ### Admin (Tabler)
-- Dashboard statistik platform, success rate, revenue MY/ID, grafik 7 hari.
+- Dashboard statistik platform, success rate, revenue MY/ID/PH/IN, grafik 7 hari.
 - Manajemen pengguna: suspend/aktifkan, rotasi API key, lihat API key.
 - Manajemen transaksi: filter, tandai sukses/expired manual.
 - Log callback: parsing nominal, status, pencocokan manual.
@@ -171,7 +171,7 @@ Serverless function Vercel memiliki batas request sekitar **4,5 MB**. Karena itu
 
 - Jika `BLOB_READ_WRITE_TOKEN` aktif, form APK akan melakukan **direct upload ke Vercel Blob** langsung dari browser, sehingga mendukung file besar.
 - Jika Blob tidak aktif, gunakan kolom **URL APK** untuk mengarah ke GitHub Releases/object storage.
-- APK bawaan `1.0.0` ikut di deployment. Saat Blob aktif, APK ini otomatis diunggah ke Blob pada bootstrap agar bisa diunduh melewati batas respons function.
+- APK bawaan `1.3.0` ikut di deployment. Saat Blob aktif, APK ini otomatis diunggah ke Blob pada bootstrap agar bisa diunduh melewati batas respons function.
 
 ---
 
@@ -208,12 +208,15 @@ Callback yang tidak punya nominal atau tidak menemukan order akan muncul di **Ad
 | `id` | `1000000` | `1000000` rupiah | `Rp1.000.000` |
 | `ph` | `4250` | `425000` sentimo | `₱4,250.00` |
 | `ph` | `250.50` | `25050` sentimo | `₱250.50` |
+| `in` | `5` | `500` paise | `₹5.00` |
+| `in` | `100000` | `10000000` paise | `₹1,00,000.00` |
 
 Parsing notifikasi mendukung format berikut:
 
 - Malaysia: `RM116.00`, `RM1,000.50`
 - Indonesia: `Rp116.000`, `IDR 1.000.000`
 - Philippines: `₱4,250.00`, `PHP 1,000.50`, `You received ₱4,250.00 from +639550747407`, `You received 1,000.00 in your wallet via InstaPay`
+- India: `₹5.00`, `INR 1,000.50`, `₹5.00 Received from Mr GOURAV MANDAL` (Paytm for Business)
 
 Notifikasi yang bukan uang masuk (misalnya `You sent ₱4,250.00 to ...`) otomatis diabaikan dan tidak mengubah order.
 
@@ -329,7 +332,7 @@ Yang perlu Anda lakukan sebelum production:
 npm test
 ```
 
-Test mencakup parsing nominal MY/ID, format mata uang, pencocokan callback, isolasi order antar merchant, dan order expired.
+Test mencakup parsing nominal MY/ID/PH/IN, format mata uang, pencocokan callback, isolasi order antar merchant, dan order expired.
 
 Cek kualitas dasar:
 
@@ -350,7 +353,7 @@ npm run lint
 
 **Order tidak berubah sukses**
 - Nominal notifikasi harus sama persis dengan order pending.
-- Region harus sama (`RM` → MY, `Rp`/`IDR` → ID).
+- Region harus sama (`RM` → MY, `Rp`/`IDR` → ID, `₱`/`PHP` → PH, `₹`/`INR` → IN).
 - Order harus milik API key pengirim callback.
 - Jika notifikasi tidak memiliki nominal, cocokkan manual dari admin.
 

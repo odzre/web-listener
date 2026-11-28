@@ -135,6 +135,30 @@ test('matches a Maya peso notification to a Philippines order', async () => {
   assert.equal(result.order.formattedAmount, '₱4,250.00');
 });
 
+test('matches a Paytm India notification to an India order', async () => {
+  const user = await makeUser();
+  const order = await createOrder({
+    user,
+    region: 'IN',
+    amount: 500,
+    expiredMinutes: 5,
+  });
+
+  const result = await processNotificationCallback({
+    user,
+    packageName: 'com.paytm.business',
+    title: 'Paytm for Business',
+    text: '₹5.00 Received from Mr GOURAV MANDAL · Received on 26 Nov 2026 06:59 PM',
+    deviceId: 'android-in',
+  });
+
+  assert.equal(result.callback.status, 'matched');
+  assert.equal(result.order.id, order.id);
+  assert.equal(result.order.formattedAmount, '₹5.00');
+  assert.equal(result.callback.parsed.region, 'IN');
+  assert.equal(result.callback.parsed.amount, 500);
+});
+
 test('matches an InstaPay peso notification without a currency symbol', async () => {
   const user = await makeUser();
   const order = await createOrder({

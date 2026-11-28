@@ -66,6 +66,9 @@ async function createOrder({ user, region, amount, qris, expiredMinutes }) {
   if (normalizedRegion === 'PH' && amount < 1) {
     throw new Error('Minimal transaksi PHP0.01.');
   }
+  if (normalizedRegion === 'IN' && amount < 1) {
+    throw new Error('Minimal transaksi ₹0.01.');
+  }
 
   let code = createOrderCode();
   let guard = 0;
